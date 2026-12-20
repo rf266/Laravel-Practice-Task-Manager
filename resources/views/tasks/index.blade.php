@@ -112,6 +112,8 @@
         </a>
     </div>
 
+<div id="task-list" data-user-id="{{ session('user_id') }}">
+
     @if($tasks->count() > 0)
         <ul class="tasks-list">
             @foreach($tasks as $task)
@@ -138,6 +140,7 @@
                 </li>
             @endforeach
         </ul>
+</div>
     @else
         <div class="empty-state">
             <p>No tasks yet. Create one to get started!</p>

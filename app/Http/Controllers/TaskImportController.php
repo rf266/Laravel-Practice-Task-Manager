@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use App\Events\TaskCreated;
+use App\Events\TaskChanged;
 
 class TaskImportController extends Controller
 {
@@ -108,7 +109,9 @@ class TaskImportController extends Controller
                 
         });
         fclose($handle);
-
+        if ($imported>0) {
+            TaskChanged::dispatch((int) $user_id, 0, 'imported');
+        }
 
         Cache::forget('user:'.$user_id. ':task-stats');
 

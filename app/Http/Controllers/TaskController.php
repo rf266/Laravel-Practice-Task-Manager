@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use App\Events\TaskCreated;
-
+use App\Events\TaskChanged;
 class TaskController extends Controller
 {
     // Show all tasks
@@ -79,8 +79,8 @@ public function csvSafe(?string $value): string {
 
         // Create and save the task
         $task = Task::create($validated);
-        TaskCreated::dispatch($task);
-
+        TaskCreated::dispatch( $task);
+        TaskChanged::dispatch((int) $task->user_id, (int) $task->id, 'created');
         return redirect()->route('tasks.index')->with('success', 'Task created successfully!');
     }
 
@@ -102,14 +102,22 @@ public function csvSafe(?string $value): string {
 
         // Update the task
         $task->update($validated);
-
+        TaskChanged::dispatch((int) $task->$user_id, $task->id, 'updated');
         return redirect()->route('tasks.index')->with('success', 'Task updated successfully!');
     }
 
     // Delete a task
     public function destroy(Task $task)
     {
+
+        $user_id = (int) $task->user_id;
+        $task_id = $task->id;
+        
         $task->delete();
+        TaskChanged::dispatch($user_id, $task_id, 'deleted');
+
+
+
         return redirect()->route('tasks.index')->with('success', 'Task deleted successfully!');
     }
 }
