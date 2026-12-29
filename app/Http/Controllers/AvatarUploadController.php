@@ -45,7 +45,7 @@ class AvatarUploadController extends Controller
         }
 
         $user->update(['avatar_path'=>$result['filename']]);
-
+        Log::info('updated avatar', ['user_id'=>session('user_id')]);
         return response()->json([
             'success'=>true, 'message'=> 'avatar uploaded successfully', 'avatar_url'=>$user->avatar_url
         ]);
@@ -62,7 +62,7 @@ class AvatarUploadController extends Controller
             DocumentHelper::deleteAvatar($user->avatar_path);
             $user->update(['avatar_path'=>null]);
         }
-
+        Log::info('deleted avatar', ['user_id'=>session('user_id')]);
         return redirect()->route('profile.edit', $user->id)->with('success', "avatar deleted");
     }
 

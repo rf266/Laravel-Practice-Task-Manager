@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Helpers\PasswordHelper;
 use Closure;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 use App\Mail\VerificationEmail;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
@@ -55,6 +56,9 @@ class AuthController extends Controller
         $user = User::where('username', $creds['username'])->first(); //find by username, first instance, we are selecting and loading in this record
 
         if (!$user || !PasswordHelper::verify_password($creds['password'], $user->password)) {
+            Log::warning('failed login attempt', ['email'=>$request->email, 
+            'ip'=>$request->ip()]);    
+        
             return back()->withErrors([
                 'username'=>'Invalid user or password'
             ])->withInput();
@@ -66,14 +70,15 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
         session(['user_id'=>$user->id,'username'=>$user->username]); //create a session
-
+        Log::info('user logged in ', ['user_id'=>$user->id, 'ip'=>$request->ip()]);
         return redirect()->route('tasks.index')->with('success', 'sign in successful');
 
     }
 
-    public function logout() {
+    public function logout(Request $request) {
 
-        session()->flush(); //end session
+        session()->invalidate(); //clears data
+        session()->regenerateToken(); //new csrf token
 
         return redirect()->route('login')->with('success','logged out successfully');
     }

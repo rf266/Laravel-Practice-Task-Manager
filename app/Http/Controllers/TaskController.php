@@ -103,6 +103,7 @@ public function csvSafe(?string $value): string {
         // Update the task
         $task->update($validated);
         TaskChanged::dispatch((int) $task->$user_id, $task->id, 'updated');
+        Log::info('updated task', ['user_id'=>session('user_id'), 'task_id'=>$task->id]);
         return redirect()->route('tasks.index')->with('success', 'Task updated successfully!');
     }
 
@@ -115,7 +116,7 @@ public function csvSafe(?string $value): string {
         
         $task->delete();
         TaskChanged::dispatch($user_id, $task_id, 'deleted');
-
+        Log::info('deleted task', ['user_id'=>session('user_id'), 'task_id'=>$task_id]);
 
 
         return redirect()->route('tasks.index')->with('success', 'Task deleted successfully!');

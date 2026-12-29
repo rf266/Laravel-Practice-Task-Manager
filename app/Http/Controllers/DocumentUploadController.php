@@ -113,6 +113,7 @@ class DocumentUploadController extends Controller
 
         DocumentHelper::deleteDocument($document->stored_filename, session('user_id'));
         $document->delete();
+        Log::info('deleted document', ['user_id'=>session('user_id')]);
         return response()->json([
             'success'=>true, 'message'=>'document deleted'
         ]);
@@ -130,12 +131,8 @@ class DocumentUploadController extends Controller
                 "application/csv", 
                 "text/plain"], true), 415);
 
-        return response()->file(
-            Storage::disk('local')->path($document->file_path),
-            [
-                'Content-Type' => $type, 
-                'Content-Disposition' => 'inline; filename="'.$document->original_filename. '"',
-            ]
+        return Storage::disk('local')->response(
+            $document->file_path, $document->original_file_name, ['Content-Type'=>$type], 'inline'
         );
 
     }
