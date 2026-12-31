@@ -22,7 +22,9 @@ Route::middleware(['auth.custom', 'throttle:tasks'])->group(function() {
     });
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    
+    Route::patch('/tasks/{id}/complete', [TaskController:: class, 'complete'])->name('tasks.complete');
+    Route::patch('/tasks/{id}/reopen', [TaskController:: class, 'reopen'])->name('tasks.reopen');
+
     //these are protected as they can only be accessed when logged in
     Route::get('/tasks/export', [TaskController::class, 'export'])->middleware('throttle:downloads')->name('tasks.export');
 

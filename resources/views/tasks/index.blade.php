@@ -112,6 +112,19 @@
         </a>
     </div>
 
+@if ($task->is_completed)
+    <small>Done {{ $task->completed_at->diffForHumans() }}</small>
+    <form method="POST" action="{{ route('tasks.reopen', $task->id) }}">
+        @csrf @method('PATCH')
+        <button type="submit">Reopen</button>
+    </form>
+@else
+    <form method="POST" action="{{ route('tasks.complete', $task->id) }}">
+        @csrf @method('PATCH')
+        <button type="submit">Mark done</button>
+    </form>
+@endif
+
 <div id="task-list" data-user-id="{{ session('user_id') }}">
 
     @if($tasks->count() > 0)

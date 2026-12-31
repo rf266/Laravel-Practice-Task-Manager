@@ -112,6 +112,18 @@ public function csvSafe(?string $value): string {
         return redirect()->route('tasks.index')->with('success', 'Task updated successfully!');
     }
 
+   
+    public function complete($id) {
+        $this->user()->tasks()->findOrFail($id)->complete();
+        return back();
+    }
+
+
+    public function reopen($id) {
+        $this->user()->tasks()->findOrFail($id)->reopen();
+        return back();
+    }
+
     // Delete a task
     public function destroy(Task $task)
     {
