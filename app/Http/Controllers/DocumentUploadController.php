@@ -5,14 +5,16 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Helpers\DocumentHelper;
 use App\Models\Document;
+
+use Illuminate\Support\Facades\Log;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 
 class DocumentUploadController extends Controller
 {
     public function index() {
-        $user = User::findOrFail(session('user_id'));
-        $documents = $user->documents()->latest()->paginate(10);
+        
+        $documents = $this->user()->documents()->latest()->paginate(10);
 
         return view('documents.index', [
             "documents" => $documents,
@@ -59,8 +61,7 @@ class DocumentUploadController extends Controller
             ], 422);
         }
 
-        $document = Document::create([
-            'user_id' => $user->id, 
+        $document = $user->documents()->create([
             'original_filename' => $file->getClientOriginalName(),
             'stored_filename' => $result['filename'], 
             'file_type' => strtolower($file->getClientOriginalExtension()),
@@ -82,11 +83,11 @@ class DocumentUploadController extends Controller
         ]);
     }
 
-    public function download(Document $document) {
+    public function download( $id) {
 
-        if(session('user_id') !== $document->user_id) {
-            abort(403, 'unauthorised');
-        }
+        $document = $this->user()->documents()->findOrFail($id);
+
+        
 
         $filePath = Storage::disk('local')->path($document->file_path);
 
@@ -103,17 +104,13 @@ class DocumentUploadController extends Controller
         );
     }
 
-    public function destroy(Document $document) {
+    public function destroy($id) {
+        $document = $this->user()->documents()->findOrFail($id);
         
-        if (session('user_id') !== $document->user_id) {
-            return response()->json([
-                'success'=>false, 'error'=>"Unauthorised"
-            ],403);
-        }
 
-        DocumentHelper::deleteDocument($document->stored_filename, session('user_id'));
+        DocumentHelper::deleteDocument($document->stored_filename, $this->user()->id);
         $document->delete();
-        Log::info('deleted document', ['user_id'=>session('user_id')]);
+        Log::info('deleted document', ['user_id'=>$this->user()->id]);
         return response()->json([
             'success'=>true, 'message'=>'document deleted'
         ]);

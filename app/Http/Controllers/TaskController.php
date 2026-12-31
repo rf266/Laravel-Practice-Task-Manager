@@ -16,7 +16,7 @@ class TaskController extends Controller
         $user_id = session('user_id');
 
 
-        $tasks = Task::where('user_id',$user_id)->get(); //creates a query equivalent to showing the tasks for this particular user
+        $tasks = $this->user()->tasks()->latest()->get(); //creates a query equivalent to showing the tasks for this particular user
 
         $stats = Cache::remember('user:' . $user_id . ':task-stats', 600, function () use ($user_id) {
             return [
@@ -69,6 +69,7 @@ public function csvSafe(?string $value): string {
     // Save the task to the database
     public function store(Request $request)
     {
+
         // Validate the input
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -78,7 +79,9 @@ public function csvSafe(?string $value): string {
         $validated['user_id'] = session('user_id'); //gets the userid from session info for db storage
 
         // Create and save the task
-        $task = Task::create($validated);
+        $task = $this->user()->tasks()->create([
+            'title'=>$validated['title'], 'description'=>$validated['description']
+        ]);
         TaskCreated::dispatch( $task);
         TaskChanged::dispatch((int) $task->user_id, (int) $task->id, 'created');
         return redirect()->route('tasks.index')->with('success', 'Task created successfully!');
@@ -93,6 +96,8 @@ public function csvSafe(?string $value): string {
     // Update the task in the database
     public function update(Request $request, Task $task)
     {
+
+        $task = $this->user()->tasks()->findOrFail($task->id);
         // Validate the input
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -102,7 +107,7 @@ public function csvSafe(?string $value): string {
 
         // Update the task
         $task->update($validated);
-        TaskChanged::dispatch((int) $task->$user_id, $task->id, 'updated');
+        TaskChanged::dispatch((int) $task->user_id, $task->id, 'updated');
         Log::info('updated task', ['user_id'=>session('user_id'), 'task_id'=>$task->id]);
         return redirect()->route('tasks.index')->with('success', 'Task updated successfully!');
     }
@@ -114,7 +119,7 @@ public function csvSafe(?string $value): string {
         $user_id = (int) $task->user_id;
         $task_id = $task->id;
         
-        $task->delete();
+        $this->user()->tasks()->findOrFail($task->id)->delete();
         TaskChanged::dispatch($user_id, $task_id, 'deleted');
         Log::info('deleted task', ['user_id'=>session('user_id'), 'task_id'=>$task_id]);
 

@@ -43,7 +43,7 @@ Route::middleware(['auth.custom', 'throttle:tasks'])->group(function() {
     Route::get('/document', [DocumentUploadController::class, 'index'])->name('documents.index');
     Route::get('/documents/create', [DocumentUploadController::class, 'create'])->name('documents.create');
     Route::post('/documents', [DocumentUploadController::class, 'store'])->middleware('throttle:uploads')->name('documents.store');
-    Route::get('/documents/{document}/download', [DocumentUploadController::class, 'download'])->middleware('throttle:downloads')->name('documents.download');
+    Route::get('/documents/{id}/download', [DocumentUploadController::class, 'download'])->middleware('throttle:downloads')->name('documents.download');
     Route::delete('/documents/{document}', [DocumentUploadController::class, 'destroy'])->name('documents.destroy');
 
     Route::get('/documents/{document}/view', [DocumentUploadController::class, 'view'])->middleware('throttle:downloads')->name('documents.view');});

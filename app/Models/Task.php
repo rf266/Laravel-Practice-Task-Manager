@@ -4,9 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Task extends Model
 {
-    protected $fillable = ['title', 'description', 'is_completed', 'user_id'];
+    protected $fillable = ['title', 'description', 'is_completed'];
 
 
     protected function casts() : array {
@@ -15,6 +16,12 @@ class Task extends Model
             'description' => 'encrypted',
         ];
     }
+
+
+    public function user(): BelongsTo {
+        return $this->belongsTo(User::class);
+    }
+
 
     protected static function  booted() : void {
         static::saved(function (Task $task) {
