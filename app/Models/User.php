@@ -44,6 +44,12 @@ class User extends Model
         return $this->documentCount() <5;
     }
 
+    protected static function booted() {
+        static::deleting(function (User $user) {
+            $user->documents->each->delete();
+        });
+    }
+
 
     } //allows mass assignment
 

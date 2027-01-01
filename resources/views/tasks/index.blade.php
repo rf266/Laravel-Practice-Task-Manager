@@ -94,6 +94,7 @@
 @endsection
 
 @section('content')
+
     <h1>📋 My Tasks</h1>
     <a href="{{ route('tasks.import.create') }}">Import tasks (CSV)</a>
     <a href="{{ route('tasks.export') }}">Export my tasks (CSV)</a>
@@ -112,32 +113,38 @@
         </a>
     </div>
 
-@if ($task->is_completed)
-    <small>Done {{ $task->completed_at->diffForHumans() }}</small>
-    <form method="POST" action="{{ route('tasks.reopen', $task->id) }}">
-        @csrf @method('PATCH')
-        <button type="submit">Reopen</button>
-    </form>
-@else
-    <form method="POST" action="{{ route('tasks.complete', $task->id) }}">
-        @csrf @method('PATCH')
-        <button type="submit">Mark done</button>
-    </form>
-@endif
 
 <div id="task-list" data-user-id="{{ session('user_id') }}">
 
     @if($tasks->count() > 0)
         <ul class="tasks-list">
-            @foreach($tasks as $task)
-                <li class="task-item {{ $task->is_completed ? 'completed' : '' }}">
-                    <div class="task-title">{{ $task->title }}</div>
-                    
-                    @if($task->description)
-                        <div class="task-description">{{ $task->description }}</div>
-                    @endif
+            @foreach ($tasks as $task)
+    <li class="task-item {{ $task->is_completed ? 'completed' : '' }}">
+        <div class="task-title">{{ $task->title }}</div>
 
-                    <div class="task-actions">
+        @if ($task->description)
+            <div class="task-description">{{ $task->description }}</div>
+        @endif
+
+        @if ($task->is_completed)
+            @if ($task->completed_at)
+                <small>Done {{ $task->completed_at->diffForHumans() }}</small>
+            @endif
+
+            <form method="POST" action="{{ route('tasks.reopen', $task->id) }}">
+                @csrf
+                @method('PATCH')
+                <button type="submit">Reopen</button>
+            </form>
+        @else
+            <form method="POST" action="{{ route('tasks.complete', $task->id) }}">
+                @csrf
+                @method('PATCH')
+                <button type="submit">Mark done</button>
+            </form>
+        @endif
+
+        <div class="task-actions">
                         <a href="{{ route('tasks.edit', $task) }}" class="btn-edit">
                             ✏️ Edit
                         </a>
@@ -150,9 +157,11 @@
                             </button>
                         </form>
                     </div>
-                </li>
-            @endforeach
+    </li>
+@endforeach
         </ul>
+
+        
 </div>
     @else
         <div class="empty-state">

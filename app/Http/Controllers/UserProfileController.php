@@ -13,14 +13,13 @@ class UserProfileController extends Controller
             abort(403, 'unauthorized');
         }
 
-        $tasksCount = $user->tasks()->count();
-        $documentsCount = $user->documents()->count();
+        $user->loadCount([
+            'tasks', 'documents',
+        ]);
 
         return view('profile.show',
         [
             'user'=>$user,
-            "tasksCount"=>$tasksCount,
-            "documentsCount"=>$documentsCount
         ]);
     }
 

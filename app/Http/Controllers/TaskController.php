@@ -11,19 +11,36 @@ use App\Events\TaskChanged;
 class TaskController extends Controller
 {
     // Show all tasks
-    public function index()
+    public function index(Request $request)
     {
-        $user_id = session('user_id');
+        $validated = $request->validate([
+            'status' => 'nullable|in:pending,completed',
+        ]);
+
+        $user = $this->user();
+        $status = $validated['status'] ?? null;
+
+        $query = $user->tasks();
+
+        if ($status === 'pending') {
+            $query->where('is_completed',false);
+        }
+
+        elseif ($status === 'completed') {
+            $query->where('is_completed',true);
+        }
+
+        $tasks = $query->latest()->get();
 
 
-        $tasks = $this->user()->tasks()->latest()->get(); //creates a query equivalent to showing the tasks for this particular user
+        //$tasks = $this->user()->tasks()->latest()->get(); //creates a query equivalent to showing the tasks for this particular user
 
-        $stats = Cache::remember('user:' . $user_id . ':task-stats', 600, function () use ($user_id) {
-            return [
-                'total'=> Task::where('user_id', $user_id)->count(), 
-                'completed' => Task::where('user_id', $user_id)->where('is_completed', true)->count()
-            ];
-        } );
+        $stats = Cache::remember('user:' . $user->id . ':task-stats', 600, fn () => [
+            'total'=> $user->tasks()->count(), 
+            'completed'=>$user->tasks()->where('is_completed', true)->count()
+        ] 
+            
+         );
 
        
         return view('tasks.index', compact('tasks','stats'));

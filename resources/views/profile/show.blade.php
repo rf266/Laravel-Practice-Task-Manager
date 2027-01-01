@@ -69,11 +69,11 @@
             <div class="grid grid-cols-2 gap-4 mb-6">
                 <div class="bg-blue-50 rounded-lg p-4">
                     <p class="text-gray-600 text-sm">Total Tasks</p>
-                    <p class="text-3xl font-bold text-blue-600">{{ $tasksCount }}</p>
+                    <p class="text-3xl font-bold text-blue-600">{{ $user->tasks_count }}</p>
                 </div>
                 <div class="bg-purple-50 rounded-lg p-4">
                     <p class="text-gray-600 text-sm">Documents</p>
-                    <p class="text-3xl font-bold text-purple-600">{{ $documentsCount }}</p>
+                    <p class="text-3xl font-bold text-purple-600">{{ $user->documents_count }}</p>
                 </div>
             </div>
             

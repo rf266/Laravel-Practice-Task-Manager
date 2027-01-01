@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+use Illuminate\Database\Eloquent\Builder;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -8,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 class Task extends Model
 {
-    protected $fillable = ['title', 'description', 'is_completed'];
+    protected $fillable = ['title', 'description', 'is_completed', 'completed_at'];
 
 
     protected function casts() : array {
@@ -46,21 +47,27 @@ class Task extends Model
 
 
     public function complete() :void {
-        $task->update([
+        $this->update([
     'is_completed' => true,
     'completed_at' => now(),
         ]);
 
-        $this->save();
     }
 
     public function reopen() : void  {
-         $task->update([
+         $this->update([
     'is_completed' => false,
     'completed_at' => null,
 ]);
 
-        $this->save();
+    }
+
+    public function scopePending(Builder $query): void {
+        $query->whereNull('completed_at');
+    }
+
+     public function scopeCompleted(Builder $query): void {
+        $query->whereNotNull('completed_at');
     }
  
     }
