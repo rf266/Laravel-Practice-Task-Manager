@@ -93,12 +93,12 @@ public function csvSafe(?string $value): string {
             'description' => 'nullable|string',
         ]);
         
-        $validated['user_id'] = session('user_id'); //gets the userid from session info for db storage
+        //$validated['user_id'] = session('user_id'); //gets the userid from session info for db storage
 
         // Create and save the task
-        $task = $this->user()->tasks()->create([
-            'title'=>$validated['title'], 'description'=>$validated['description']
-        ]);
+        $task = $this->user()->tasks()->create(
+            $validated
+        );
         TaskCreated::dispatch( $task);
         TaskChanged::dispatch((int) $task->user_id, (int) $task->id, 'created');
         return redirect()->route('tasks.index')->with('success', 'Task created successfully!');
