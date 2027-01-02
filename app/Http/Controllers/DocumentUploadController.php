@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Helpers\DocumentHelper;
 use App\Models\Document;
-
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
@@ -34,14 +34,7 @@ class DocumentUploadController extends Controller
     }
 
     public function store(Request $request) {
-        $user = User::findOrFail(session('user_id'));
-
-        if (!$user->canUploadDocument()) {
-            return response()->json([
-                'success'=>false, 
-                'error'=>"you have reached the maximum of 5 documents"
-            ], 422);
-        }
+        $user = User::lockForUpdate()->findOrFail(session('user_id'));
 
         if(!$request->hasFile('document')) {
             return response()->json([
@@ -51,24 +44,63 @@ class DocumentUploadController extends Controller
         }
 
         $file = $request->file('document');
+        $size = $file->getSize();
+        $type = strtolower($file->getClientOriginalExtension());
+        $validation=DocumentHeler::validateDocument($file);
 
-        $result = DocumentHelper::uploadDocument($file, $user->id);
+        if(!$validation['valid']) {
+            return response()->json([
+                'success'=>false, 
+                'error'=>$validation['errors'],
+            ],422);
+        }
 
-        if(!$result['success']) {
+        $outcome = DB::transaction(function () use ($file, $size, $type) {
+            if (! $user->canUploadDocument()) {
+                return ['status'=>'limit'];
+            }
+            $result = DocumentHelper::uploadDocument($file, $user->id);
+
+            if(!$result['success']) {
             return response()->json([
                 'success'=> false, 
                 "errors" => $result['errors']
             ], 422);
-        }
+             }
 
-        $document = $user->documents()->create([
+             try {
+
+            $document = $user->documents()->create([
             'original_filename' => $file->getClientOriginalName(),
             'stored_filename' => $result['filename'], 
-            'file_type' => strtolower($file->getClientOriginalExtension()),
-            'file_size' => $file->getSize(),
+            'file_type' => $type,
+            'file_size' => $size,
             'file_path' => 'documents/' . $user->id . '/' . $result['filename'],
-        ]);
+                ]);
+
+             }
+            
+             catch (\Throwable $e) {
+                Storage::disk('local')->delete($path);
+                throw $e;
+             }
+            return ['status'=>'ok', 'document'=>$document];
+
+        });
+
+        if ($outcome['status'=== 'limit']) {
+            return response()->json([
+                'success'=>false, 'error'=>'max uploads reached',
+            ], 422);
+        }
+
+        if ($outcome['status'=== 'invalid']) {
+            return response()->json([
+                'success'=>false, 'error'=>$outcome['errors'],
+            ], 422);
+        }
         
+        $document = $outcome['document'];
 
         return response()->json([
             'success'=>true, 
