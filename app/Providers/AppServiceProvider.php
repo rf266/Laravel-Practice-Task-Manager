@@ -5,6 +5,8 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Database\Eloquent\Model;
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+
 
         Model::preventLazyLoading(! app()->isProduction());
         //limiter for task pages requests
@@ -58,6 +61,14 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('uploads', function (Request $request) {
             return Limit::perMinute(3)->by($request->user()?->id ?: $request->ip());
         });
+
+        if(app()->isLocal()) {
+            DB::listen(function ($query) {
+                if ($query->time>100) {
+                    Log::warning('slow query', ['sql'=>$query->sql, 'ms'=>$query->time]);
+                }
+            });
+        }
 
 
     }
