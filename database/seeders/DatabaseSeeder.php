@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Task;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -17,9 +18,12 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $user=User::factory()->create([
+            'username' => 'Test User2',
+            'email' => 'test2@example.com',
+            'is_verified'=>true,  
         ]);
+
+        Task::factory()->count(5000)->for($user)->create();
     }
 }

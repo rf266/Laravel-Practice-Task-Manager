@@ -2,13 +2,14 @@
 
 namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
-
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 class Task extends Model
 {
+      use HasFactory;
     protected $fillable = ['title', 'description', 'is_completed', 'completed_at'];
 
 
@@ -39,12 +40,6 @@ class Task extends Model
         });
 
     } 
-
-
-    protected function title() : Attribute {
-        return Attribute::make(set: fn (string $value) =>trim($value) );
-    }
-
 
     public function complete() :void {
         $this->update([

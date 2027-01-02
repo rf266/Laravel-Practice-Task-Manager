@@ -30,7 +30,7 @@ class TaskController extends Controller
             $query->where('is_completed',true);
         }
 
-        $tasks = $query->latest()->get();
+        $tasks = $query->latest()->paginate(15)->withQueryString();
 
 
         //$tasks = $this->user()->tasks()->latest()->get(); //creates a query equivalent to showing the tasks for this particular user

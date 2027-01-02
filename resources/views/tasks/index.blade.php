@@ -159,6 +159,7 @@
                     </div>
     </li>
 @endforeach
+{{ $tasks->links() }}
         </ul>
 
         
